@@ -3,6 +3,8 @@ import json
 import os
 import re
 
+from langchain_core.prompts import PromptTemplate
+
 PROMPT = """You write for business managers.
 Business context: {context}
 Available metrics (name: value):
@@ -13,9 +15,12 @@ Rules: never type digits, names of categories, regions or months. Write a placeh
 {{total_revenue}} instead. Use only the metric names listed. Do not guess causes."""
 
 
+TEMPLATE = PromptTemplate.from_template(PROMPT)
+
+
 def build_prompt(context: str, metrics: dict) -> str:
     listing = "\n".join(f"{k}: {v}" for k, v in metrics.items())
-    return PROMPT.format(context=context or "Not provided.", metrics=listing)
+    return TEMPLATE.format(context=context or "Not provided.", metrics=listing)
 
 
 def fill(text: str, metrics: dict) -> str:
@@ -52,11 +57,10 @@ def fallback(metrics: dict):
 
 
 def call_model(prompt: str) -> str:
-    from openai import OpenAI
-    client = OpenAI(api_key=os.environ["LLM_API_KEY"], base_url=os.getenv("LLM_BASE_URL") or None)
-    res = client.chat.completions.create(model=os.environ["LLM_MODEL"], temperature=0,
-                                         messages=[{"role": "user", "content": prompt}])
-    return res.choices[0].message.content or ""
+    from langchain_openai import ChatOpenAI
+    model = ChatOpenAI(model=os.environ["LLM_MODEL"], api_key=os.environ["LLM_API_KEY"],
+                       base_url=os.getenv("LLM_BASE_URL") or None, temperature=0)
+    return str(model.invoke(prompt).content)
 
 
 def narrate(metrics: dict, context: str = "", model=None):

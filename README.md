@@ -1,6 +1,14 @@
 # AI-Assisted Business Insights and Narrative Reporting
 A Streamlit app that checks a sales CSV, calculates KPIs and trends, and writes a verified summary.
 
+## Skills shown
+| Skill | Where |
+|---|---|
+| LangChain prompt template and chat model (live model not yet tested) | `narrative.py` |
+| Prompt engineering and output verification | `narrative.py` |
+| Schema and missing-data checks, KPI and trend analysis | `insights.py` |
+| Pandas and Streamlit | `app.py` |
+
 ## Run (from this folder)
     streamlit run app.py
     python -m pytest
